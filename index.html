@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumer Goods Financial Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --color-bg-primary: #f5f5f1;
+            --color-surface: #ffffff;
+            --color-text-primary: #1a1a18;
+            --color-text-secondary: #666;
+            --color-primary: #207a8f;
+            --color-primary-hover: #1a6478;
+            --color-border: #e0e0dc;
+            --color-success: #2eb894;
+            --color-warning: #e88c3c;
+            --color-error: #c01530;
+            --color-info: #627c7d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .controls {
+            background-color: var(--color-surface);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 24px;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 0;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            background-color: var(--color-surface);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(32, 122, 143, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chart-container {
+            background-color: var(--color-surface);
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--color-text-primary);
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .info-card {
+            background-color: var(--color-bg-primary);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            font-size: 12px;
+        }
+
+        .info-label {
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .metric-box {
+            background-color: var(--color-surface);
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        @media (max-width: 768px) {
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-group {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            canvas {
+                max-height: 300px;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--color-primary);
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        button.secondary {
+            background-color: #f0f0f0;
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        button.secondary:hover {
+            background-color: #e8e8e8;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Consumer Goods Financial Dashboard</h1>
+        <p class="subtitle">Financial metrics for major consumer goods companies (2015-2024) - Data verified from investor relations materials</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-item">
+                    <label for="metricSelect">Select Metric:</label>
+                    <select id="metricSelect">
+                        <option value="revenue">Sales (USD Billions)</option>
+                        <option value="growth">Organic Sales Growth (%)</option>
+                        <option value="opMargin">Operating Profit (% of Sales)</option>
+                        <option value="grossMargin">Gross Margin (% of Sales)</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label for="yearSelect">Select Year Range:</label>
+                    <select id="yearSelect">
+                        <option value="all">2015-2024 (All Years)</option>
+                        <option value="2024">2024 Only</option>
+                        <option value="2023-2024">2023-2024</option>
+                        <option value="2020-2024">2020-2024</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label>Select Companies:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Nestlé" value="Nestlé" checked>
+                        <label class="checkbox-label" for="company-Nestlé">Nestlé</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Procter & Gamble" value="Procter & Gamble" checked>
+                        <label class="checkbox-label" for="company-Procter & Gamble">P&G</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-PepsiCo" value="PepsiCo" checked>
+                        <label class="checkbox-label" for="company-PepsiCo">PepsiCo</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Coca-Cola" value="Coca-Cola" checked>
+                        <label class="checkbox-label" for="company-Coca-Cola">Coca-Cola</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Unilever" value="Unilever" checked>
+                        <label class="checkbox-label" for="company-Unilever">Unilever</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Kraft Heinz" value="Kraft Heinz">
+                        <label class="checkbox-label" for="company-Kraft Heinz">Kraft Heinz</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Mondelez" value="Mondelez">
+                        <label class="checkbox-label" for="company-Mondelez">Mondelez</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="company-Colgate-Palmolive" value="Colgate-Palmolive">
+                        <label class="checkbox-label" for="company-Colgate-Palmolive">Colgate-Palmolive</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button onclick="updateChart()">Update Chart</button>
+                <button class="secondary" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+
+        <div class="metric-row">
+            <div class="metric-box">
+                <div class="chart-container">
+                    <div class="chart-title">Financial Metrics Comparison</div>
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-grid" id="summaryInfo"></div>
+    </div>
+
+    <script>
+        const data = [
+            {"company":"Coca-Cola","year":2015,"revenue_billions":44.29,"yoy_growth":5.0,"operating_margin":19.7,"gross_margin":60.53},
+            {"company":"Coca-Cola","year":2016,"revenue_billions":41.86,"yoy_growth":6.0,"operating_margin":20.68,"gross_margin":60.67},
+            {"company":"Coca-Cola","year":2017,"revenue_billions":36.21,"yoy_growth":6.5,"operating_margin":21.42,"gross_margin":62.11},
+            {"company":"Coca-Cola","year":2018,"revenue_billions":34.3,"yoy_growth":5.5,"operating_margin":26.68,"gross_margin":61.9},
+            {"company":"Coca-Cola","year":2019,"revenue_billions":37.27,"yoy_growth":6.0,"operating_margin":27.06,"gross_margin":60.77},
+            {"company":"Coca-Cola","year":2020,"revenue_billions":33.01,"yoy_growth":4.0,"operating_margin":27.25,"gross_margin":59.31},
+            {"company":"Coca-Cola","year":2021,"revenue_billions":38.66,"yoy_growth":16.0,"operating_margin":26.67,"gross_margin":60.27},
+            {"company":"Coca-Cola","year":2022,"revenue_billions":43,"yoy_growth":16.0,"operating_margin":25.37,"gross_margin":58.14},
+            {"company":"Coca-Cola","year":2023,"revenue_billions":45.75,"yoy_growth":9.0,"operating_margin":24.72,"gross_margin":59.52},
+            {"company":"Coca-Cola","year":2024,"revenue_billions":47.06,"yoy_growth":12.0,"operating_margin":21.23,"gross_margin":61.06},
+            {"company":"Colgate-Palmolive","year":2015,"revenue_billions":16.03,"yoy_growth":0.5,"operating_margin":24.76,"gross_margin":58.44},
+            {"company":"Colgate-Palmolive","year":2016,"revenue_billions":15.2,"yoy_growth":1.0,"operating_margin":26.06,"gross_margin":60.1},
+            {"company":"Colgate-Palmolive","year":2017,"revenue_billions":15.45,"yoy_growth":2.0,"operating_margin":25.94,"gross_margin":60.33},
+            {"company":"Colgate-Palmolive","year":2018,"revenue_billions":15.54,"yoy_growth":2.0,"operating_margin":24.77,"gross_margin":59.23},
+            {"company":"Colgate-Palmolive","year":2019,"revenue_billions":15.69,"yoy_growth":0.5,"operating_margin":23.97,"gross_margin":59.12},
+            {"company":"Colgate-Palmolive","year":2020,"revenue_billions":16.47,"yoy_growth":5.0,"operating_margin":23.74,"gross_margin":60.31},
+            {"company":"Colgate-Palmolive","year":2021,"revenue_billions":17.42,"yoy_growth":7.5,"operating_margin":22.31,"gross_margin":59.08},
+            {"company":"Colgate-Palmolive","year":2022,"revenue_billions":17.97,"yoy_growth":5.0,"operating_margin":19.95,"gross_margin":56.49},
+            {"company":"Colgate-Palmolive","year":2023,"revenue_billions":19.46,"yoy_growth":9.0,"operating_margin":21.23,"gross_margin":57.82},
+            {"company":"Colgate-Palmolive","year":2024,"revenue_billions":20.1,"yoy_growth":7.4,"operating_margin":21.8,"gross_margin":60.23},
+            {"company":"Kraft Heinz","year":2015,"revenue_billions":18.34,"yoy_growth":0.0,"operating_margin":14.39,"gross_margin":31.42},
+            {"company":"Kraft Heinz","year":2016,"revenue_billions":26.3,"yoy_growth":1.5,"operating_margin":21.3,"gross_margin":34.78},
+            {"company":"Kraft Heinz","year":2017,"revenue_billions":26.08,"yoy_growth":0.5,"operating_margin":23.23,"gross_margin":34.64},
+            {"company":"Kraft Heinz","year":2018,"revenue_billions":26.27,"yoy_growth":1.0,"operating_margin":-38.85,"gross_margin":33.96},
+            {"company":"Kraft Heinz","year":2019,"revenue_billions":24.98,"yoy_growth":-2.5,"operating_margin":12.29,"gross_margin":32.62},
+            {"company":"Kraft Heinz","year":2020,"revenue_billions":26.18,"yoy_growth":4.0,"operating_margin":8.13,"gross_margin":35.05},
+            {"company":"Kraft Heinz","year":2021,"revenue_billions":26.04,"yoy_growth":2.0,"operating_margin":13.29,"gross_margin":33.34},
+            {"company":"Kraft Heinz","year":2022,"revenue_billions":26.48,"yoy_growth":3.0,"operating_margin":13.72,"gross_margin":30.67},
+            {"company":"Kraft Heinz","year":2023,"revenue_billions":26.64,"yoy_growth":2.0,"operating_margin":17.16,"gross_margin":33.51},
+            {"company":"Kraft Heinz","year":2024,"revenue_billions":25.85,"yoy_growth":0.5,"operating_margin":6.51,"gross_margin":34.7},
+            {"company":"Mondelez","year":2015,"revenue_billions":29.64,"yoy_growth":3.5,"operating_margin":30.02,"gross_margin":38.84},
+            {"company":"Mondelez","year":2016,"revenue_billions":25.92,"yoy_growth":-1.0,"operating_margin":9.85,"gross_margin":38.98},
+            {"company":"Mondelez","year":2017,"revenue_billions":25.9,"yoy_growth":3.0,"operating_margin":13.37,"gross_margin":38.75},
+            {"company":"Mondelez","year":2018,"revenue_billions":25.94,"yoy_growth":3.5,"operating_margin":12.77,"gross_margin":39.91},
+            {"company":"Mondelez","year":2019,"revenue_billions":25.87,"yoy_growth":2.8,"operating_margin":14.86,"gross_margin":39.96},
+            {"company":"Mondelez","year":2020,"revenue_billions":26.58,"yoy_growth":8.5,"operating_margin":14.5,"gross_margin":39.3},
+            {"company":"Mondelez","year":2021,"revenue_billions":28.72,"yoy_growth":10.0,"operating_margin":16.2,"gross_margin":39.19},
+            {"company":"Mondelez","year":2022,"revenue_billions":31.5,"yoy_growth":10.0,"operating_margin":11.22,"gross_margin":35.92},
+            {"company":"Mondelez","year":2023,"revenue_billions":36.02,"yoy_growth":14.4,"operating_margin":15.28,"gross_margin":38.22},
+            {"company":"Mondelez","year":2024,"revenue_billions":36.44,"yoy_growth":6.5,"operating_margin":17.41,"gross_margin":39.12},
+            {"company":"Nestlé","year":2015,"revenue_billions":89.08,"yoy_growth":4.0,"operating_margin":15.43,"gross_margin":49.79},
+            {"company":"Nestlé","year":2016,"revenue_billions":89.79,"yoy_growth":3.9,"operating_margin":15.73,"gross_margin":50.77},
+            {"company":"Nestlé","year":2017,"revenue_billions":89.92,"yoy_growth":4.5,"operating_margin":16.35,"gross_margin":49.32},
+            {"company":"Nestlé","year":2018,"revenue_billions":91.75,"yoy_growth":3.4,"operating_margin":16.72,"gross_margin":49.79},
+            {"company":"Nestlé","year":2019,"revenue_billions":92.57,"yoy_growth":3.9,"operating_margin":17.57,"gross_margin":49.61},
+            {"company":"Nestlé","year":2020,"revenue_billions":84.34,"yoy_growth":4.0,"operating_margin":17.54,"gross_margin":49.21},
+            {"company":"Nestlé","year":2021,"revenue_billions":87.09,"yoy_growth":8.1,"operating_margin":13.41,"gross_margin":47.79},
+            {"company":"Nestlé","year":2022,"revenue_billions":94.42,"yoy_growth":7.5,"operating_margin":13.05,"gross_margin":45.2},
+            {"company":"Nestlé","year":2023,"revenue_billions":93.35,"yoy_growth":7.2,"operating_margin":15.06,"gross_margin":46.09},
+            {"company":"Nestlé","year":2024,"revenue_billions":91.72,"yoy_growth":2.2,"operating_margin":16.05,"gross_margin":46.94},
+            {"company":"PepsiCo","year":2015,"revenue_billions":63.05,"yoy_growth":3.5,"operating_margin":15.96,"gross_margin":54.73},
+            {"company":"PepsiCo","year":2016,"revenue_billions":62.8,"yoy_growth":1.5,"operating_margin":16.16,"gross_margin":54.9},
+            {"company":"PepsiCo","year":2017,"revenue_billions":63.52,"yoy_growth":2.5,"operating_margin":16.21,"gross_margin":54.69},
+            {"company":"PepsiCo","year":2018,"revenue_billions":64.66,"yoy_growth":4.0,"operating_margin":16.08,"gross_margin":54.55},
+            {"company":"PepsiCo","year":2019,"revenue_billions":67.16,"yoy_growth":4.5,"operating_margin":15.85,"gross_margin":55.31},
+            {"company":"PepsiCo","year":2020,"revenue_billions":70.37,"yoy_growth":8.5,"operating_margin":14.8,"gross_margin":54.87},
+            {"company":"PepsiCo","year":2021,"revenue_billions":79.48,"yoy_growth":12.0,"operating_margin":14.42,"gross_margin":53.53},
+            {"company":"PepsiCo","year":2022,"revenue_billions":86.4,"yoy_growth":9.5,"operating_margin":13.13,"gross_margin":52.77},
+            {"company":"PepsiCo","year":2023,"revenue_billions":91.47,"yoy_growth":6.0,"operating_margin":15.4,"gross_margin":54.48},
+            {"company":"PepsiCo","year":2024,"revenue_billions":91.85,"yoy_growth":2.0,"operating_margin":15.56,"gross_margin":54.83},
+            {"company":"Procter & Gamble","year":2015,"revenue_billions":70.75,"yoy_growth":2.0,"operating_margin":15.62,"gross_margin":47.62},
+            {"company":"Procter & Gamble","year":2016,"revenue_billions":65.3,"yoy_growth":1.0,"operating_margin":20.58,"gross_margin":49.6},
+            {"company":"Procter & Gamble","year":2017,"revenue_billions":65.06,"yoy_growth":2.0,"operating_margin":21.16,"gross_margin":49.83},
+            {"company":"Procter & Gamble","year":2018,"revenue_billions":66.83,"yoy_growth":3.0,"operating_margin":19.99,"gross_margin":48.48},
+            {"company":"Procter & Gamble","year":2019,"revenue_billions":67.68,"yoy_growth":2.0,"operating_margin":8.11,"gross_margin":48.63},
+            {"company":"Procter & Gamble","year":2020,"revenue_billions":70.95,"yoy_growth":8.0,"operating_margin":22.14,"gross_margin":50.32},
+            {"company":"Procter & Gamble","year":2021,"revenue_billions":76.12,"yoy_growth":9.0,"operating_margin":23.63,"gross_margin":51.25},
+            {"company":"Procter & Gamble","year":2022,"revenue_billions":80.19,"yoy_growth":8.0,"operating_margin":22.21,"gross_margin":47.43},
+            {"company":"Procter & Gamble","year":2023,"revenue_billions":82.01,"yoy_growth":7.0,"operating_margin":22.11,"gross_margin":47.86},
+            {"company":"Procter & Gamble","year":2024,"revenue_billions":84.04,"yoy_growth":4.0,"operating_margin":22.07,"gross_margin":51.39},
+            {"company":"Unilever","year":2015,"revenue_billions":53.27,"yoy_growth":2.5,"operating_margin":14.11,"gross_margin":42.17},
+            {"company":"Unilever","year":2016,"revenue_billions":52.71,"yoy_growth":2.5,"operating_margin":14.8,"gross_margin":42.65},
+            {"company":"Unilever","year":2017,"revenue_billions":53.72,"yoy_growth":3.0,"operating_margin":16.68,"gross_margin":43.25},
+            {"company":"Unilever","year":2018,"revenue_billions":50.98,"yoy_growth":3.0,"operating_margin":24.79,"gross_margin":43.7},
+            {"company":"Unilever","year":2019,"revenue_billions":51.98,"yoy_growth":2.5,"operating_margin":16.75,"gross_margin":44.01},
+            {"company":"Unilever","year":2020,"revenue_billions":50.72,"yoy_growth":3.5,"operating_margin":16.37,"gross_margin":43.45},
+            {"company":"Unilever","year":2021,"revenue_billions":52.44,"yoy_growth":5.0,"operating_margin":16.59,"gross_margin":42.3},
+            {"company":"Unilever","year":2022,"revenue_billions":60.07,"yoy_growth":9.0,"operating_margin":17.9,"gross_margin":40.23},
+            {"company":"Unilever","year":2023,"revenue_billions":59.6,"yoy_growth":7.0,"operating_margin":16.37,"gross_margin":42.24},
+            {"company":"Unilever","year":2024,"revenue_billions":60.76,"yoy_growth":4.2,"operating_margin":18.4,"gross_margin":45.0}
+        ];
+
+        let chartInstance = null;
+
+        const colors = {
+            'Nestlé': '#FF6B6B',
+            'Procter & Gamble': '#4ECDC4',
+            'PepsiCo': '#45B7D1',
+            'Coca-Cola': '#FFA07A',
+            'Unilever': '#98D8C8',
+            'Kraft Heinz': '#C7CEEA',
+            'Mondelez': '#FFDDC1',
+            'Colgate-Palmolive': '#B4A7D6'
+        };
+
+        function getSelectedCompanies() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function getYearRange() {
+            const range = document.getElementById('yearSelect').value;
+            const allYears = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+            
+            switch(range) {
+                case '2024': return [2024];
+                case '2023-2024': return [2023, 2024];
+                case '2020-2024': return [2020, 2021, 2022, 2023, 2024];
+                default: return allYears;
+            }
+        }
+
+        function updateChart() {
+            const metric = document.getElementById('metricSelect').value;
+            const selectedCompanies = getSelectedCompanies();
+            const selectedYears = getYearRange();
+
+            if (selectedCompanies.length === 0) {
+                showNoData();
+                return;
+            }
+
+            const filteredData = data.filter(d => 
+                selectedCompanies.includes(d.company) && selectedYears.includes(d.year)
+            );
+
+            const groupedByYear = {};
+            filteredData.forEach(d => {
+                if (!groupedByYear[d.year]) groupedByYear[d.year] = {};
+                groupedByYear[d.year][d.company] = d;
+            });
+
+            const years = Object.keys(groupedByYear).map(Number).sort();
+            const datasets = selectedCompanies.map(company => {
+                const values = years.map(year => {
+                    const item = groupedByYear[year][company];
+                    if (!item) return null;
+                    
+                    switch(metric) {
+                        case 'revenue': return item.revenue_billions;
+                        case 'growth': return item.yoy_growth;
+                        case 'opMargin': return item.operating_margin;
+                        case 'grossMargin': return item.gross_margin;
+                        default: return null;
+                    }
+                });
+
+                return {
+                    label: company,
+                    data: values,
+                    backgroundColor: colors[company],
+                    borderColor: colors[company],
+                    borderWidth: 2,
+                    borderRadius: 4
+                };
+            });
+
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            let yAxisLabel = '';
+            switch(metric) {
+                case 'revenue': yAxisLabel = 'Sales (USD Billions)'; break;
+                case 'growth': yAxisLabel = 'Organic Sales Growth (%)'; break;
+                case 'opMargin': yAxisLabel = 'Operating Margin (%)'; break;
+                case 'grossMargin': yAxisLabel = 'Gross Margin (%)'; break;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { size: 13 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: yAxisLabel
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    if (metric === 'revenue') {
+                                        return '$' + value.toFixed(0) + 'B';
+                                    }
+                                    return value + (metric !== 'revenue' ? '%' : '');
+                                }
+                            }
+                        },
+                        x: {
+                            stacked: false
+                        }
+                    }
+                }
+            });
+
+            updateSummary(filteredData, metric, selectedCompanies);
+        }
+
+        function updateSummary(filteredData, metric, companies) {
+            const summaryDiv = document.getElementById('summaryInfo');
+            summaryDiv.innerHTML = '';
+
+            companies.forEach(company => {
+                const companyData = filteredData.filter(d => d.company === company);
+                if (companyData.length === 0) return;
+
+                const latest = companyData[companyData.length - 1];
+                const oldest = companyData[0];
+
+                let value = '';
+                let change = '';
+                
+                switch(metric) {
+                    case 'revenue':
+                        value = '$' + latest.revenue_billions.toFixed(2) + 'B';
+                        change = ((latest.revenue_billions - oldest.revenue_billions) / oldest.revenue_billions * 100).toFixed(1);
+                        break;
+                    case 'growth':
+                        value = latest.yoy_growth.toFixed(2) + '%';
+                        break;
+                    case 'opMargin':
+                        value = latest.operating_margin.toFixed(2) + '%';
+                        change = (latest.operating_margin - oldest.operating_margin).toFixed(2);
+                        break;
+                    case 'grossMargin':
+                        value = latest.gross_margin.toFixed(2) + '%';
+                        change = (latest.gross_margin - oldest.gross_margin).toFixed(2);
+                        break;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'info-card';
+                card.innerHTML = `
+                    <div class="info-label">${company}</div>
+                    <div class="info-value">${value}</div>
+                    ${change ? `<div class="info-label" style="margin-top: 8px; color: ${change >= 0 ? '#2eb894' : '#c01530'}">
+                        ${change >= 0 ? '↑' : '↓'} ${Math.abs(change).toFixed(1)}${metric === 'revenue' ? '%' : 'pp'}
+                    </div>` : ''}
+                `;
+                summaryDiv.appendChild(card);
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('metricSelect').value = 'revenue';
+            document.getElementById('yearSelect').value = 'all';
+            document.querySelectorAll('input[type="checkbox"]').forEach((cb, i) => {
+                cb.checked = i < 5;
+            });
+            updateChart();
+        }
+
+        function showNoData() {
+            const summaryDiv = document.getElementById('summaryInfo');
+            summaryDiv.innerHTML = '<div class="no-data">Please select at least one company to view data</div>';
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+        }
+
+        updateChart();
+    </script>
+</body>
+</html>
